@@ -25,7 +25,7 @@ const WORKS = [
      spec: true = تصميم تجريبي (مش شغل طلبته الشركة) — تظهر عليه علامة Spec */
   { category: "motion", title: { ar: "بلاي مود — بطاقة لكل شاشة", en: "Play Mood — A card for every screen" }, video: "media/motion-playmood.mp4", preview: "media/motion-playmood-preview.mp4", poster: "media/motion-playmood.jpg", vertical: true },
   { category: "motion", title: { ar: "أويا — أكاديمية الطيران", en: "OYA — Cabin crew academy" },  video: "media/motion-oya.mp4",       preview: "media/motion-oya-preview.mp4",       poster: "media/motion-oya.jpg",       vertical: true },
-  { category: "motion", title: { ar: "منصة إدراك — أوترو", en: "Edrak — App outro" },          video: "media/motion-edrak.mp4",     preview: "media/motion-edrak-preview.mp4",     poster: "media/motion-edrak.jpg" },
+  { category: "motion", title: { ar: "منصة إدراك — أوترو", en: "Edrak — App outro" },          video: "media/motion-edrak.mp4",     preview: "media/motion-edrak-preview.mp4",     poster: "media/motion-edrak.jpg", flip: "media/motion-edrak-flip.mp4" },
   { category: "motion", title: { ar: "Adex — إعلان التطبيق", en: "Adex — App ad" },               video: "media/motion-adex.mp4",      preview: "media/motion-adex-preview.mp4",      poster: "media/motion-adex.jpg" },
   { category: "motion", title: { ar: "Mega Store — إعلان التطبيق", en: "Mega Store — App ad" },   video: "media/motion-megastore.mp4", preview: "media/motion-megastore-preview.mp4", poster: "media/motion-megastore.jpg" },
   { category: "motion", title: { ar: "البيك", en: "ALBAIK" }, spec: true,                         video: "media/motion-albaik.mp4",    preview: "media/motion-albaik-preview.mp4",    poster: "media/motion-albaik.jpg" },
@@ -425,7 +425,15 @@ function closeVideo() {
   document.body.style.overflow = "";
   if (heroVisible) startHero();
 }
-const openWork = i => openVideo(WORKS[i].video, WORKS[i].vertical);
+/* تيك توك في آيفون لغته عربي يقلب مشغّل الشاشة الكاملة زي المراية (فيديو وأرقام).
+   نبعتوله نسخة مقلوبة مسبقاً (flip) فيرجع يبان صح. الباقي ياخذوا النسخة العادية.
+   تجربة على إدراك أولاً — لو نجحت نعمموها على كل الفيديوهات */
+const mirroredPlayer = () => isIOS && isTikTok && (navigator.languages || [navigator.language]).some(l => /^ar/i.test(l || ""));
+const openWork = i => {
+  const w = WORKS[i], flip = w.flip && mirroredPlayer();
+  openVideo(flip ? w.flip : w.video, w.vertical);
+  if (flip) $("#modalFrame").insertAdjacentHTML("beforeend", '<span class="flip-mark">↔</span>');   // علامة مؤقتة للتجربة
+};
 
 /* --- ظهور العناصر مع السكرول --- */
 const io = "IntersectionObserver" in window
