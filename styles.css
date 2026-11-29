@@ -409,8 +409,6 @@ html[dir="rtl"] .feature::before { background: radial-gradient(circle at 15% 20%
 
 /* الفيديو دائماً LTR: مشغّل آيفون يقلبه زي المراية لو ورث اتجاه الصفحة العربي */
 .modal__frame, .modal__frame video { direction: ltr; }
-.modal__frame { position: relative; }
-.flip-mark { position: absolute; top: 6px; left: 8px; color: #fff; opacity: .5; font: 600 12px var(--font-en); pointer-events: none; } /* مؤقت: تجربة النسخة المقلوبة */
 
 /* ========== WhatsApp sheet ========== */
 .sheet { position: fixed; inset: 0; z-index: 120; display: grid; align-items: end; justify-items: center; }
