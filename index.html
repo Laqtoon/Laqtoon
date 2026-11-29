@@ -23,7 +23,7 @@
   <meta name="twitter:title" content="Laqtoon — Motion Graphics & Video Editing">
   <meta name="twitter:description" content="App promos, ad reels and product videos in Arabic and English.">
   <meta name="twitter:image" content="https://laqtoon.com/assets/og-image.jpg">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
   <!-- تعريف الموقع لمحركات البحث -->
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://laqtoon.com/#website", "url": "https://laqtoon.com/", "name": "Laqtoon", "alternateName": "لقطون", "publisher": {"@id": "https://laqtoon.com/#business"}}, {"@type": "ProfessionalService", "@id": "https://laqtoon.com/#business", "name": "Laqtoon", "alternateName": "لقطون", "url": "https://laqtoon.com/", "description": "Reels editing, motion graphics and cinematic video editing. مونتاج ريلز، موشن جرافيك، ومونتاج سينمائي.", "logo": "https://laqtoon.com/assets/logo-large.png", "image": "https://laqtoon.com/assets/og-image.jpg", "email": "jehad1706@outlook.com", "telephone": "+218916818292", "address": {"@type": "PostalAddress", "addressCountry": "LY"}, "knowsAbout": ["Reels editing", "Motion graphics", "Cinematic video editing"], "sameAs": ["https://www.instagram.com/laqtoon", "https://www.tiktok.com/@laqtoon"]}]}
@@ -188,6 +188,21 @@
     </div>
   </footer>
 
+  <!-- ===== WhatsApp sheet (داخل تيك توك اللي يمنع فتح واتساب) ===== -->
+  <div class="sheet" id="waSheet" hidden>
+    <div class="sheet__backdrop" data-sheet-close></div>
+    <div class="sheet__box" role="dialog" aria-modal="true" aria-labelledby="waSheetTitle">
+      <h3 class="sheet__title" id="waSheetTitle" data-i18n="wa.title">تيك توك ما يسمحش بفتح واتساب</h3>
+      <p class="sheet__number latin" dir="ltr">+218 91 681 8292</p>
+      <button type="button" class="btn btn--whatsapp sheet__copy" id="waSheetCopy" data-i18n="wa.copy">انسخ رقم الواتساب</button>
+      <ol class="sheet__steps">
+        <li data-i18n="wa.step1">انسخ الرقم وافتح واتساب، وابعتلي رسالة على طول</li>
+        <li data-i18n="wa.step2">أو اضغط ⋯ فوق واختار «فتح في المتصفح»، وبعدها اضغط زر الواتساب</li>
+      </ol>
+      <button type="button" class="sheet__close" data-sheet-close data-i18n="wa.close">سكّر</button>
+    </div>
+  </div>
+
   <!-- ===== Video modal ===== -->
   <div class="modal" id="modal" aria-hidden="true">
     <div class="modal__backdrop" data-close></div>
@@ -197,6 +212,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=12"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>

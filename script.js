@@ -120,6 +120,10 @@ const I18N = {
     "contact.lead": "ابعتلي فكرتك وخلينا نحكوا على التفاصيل والسعر.",
     "contact.whatsapp": "راسلني على واتساب",
     "contact.copy": "انسخ الرقم", "contact.copied": "تم النسخ ✓",
+    "wa.title": "تيك توك ما يسمحش بفتح واتساب", "wa.copy": "انسخ رقم الواتساب",
+    "wa.step1": "انسخ الرقم وافتح واتساب، وابعتلي رسالة على طول",
+    "wa.step2": "أو اضغط ⋯ فوق واختار «فتح في المتصفح»، وبعدها اضغط زر الواتساب",
+    "wa.close": "سكّر",
     "contact.inapp": "لو واتساب ما فتحش: اضغط ⋯ فوق واختار «فتح في المتصفح»، أو انسخ الرقم.",
     "footer.made": "صُنع بشغف ✦ كل لقطة تحكي قصة",
     "modal.soon": "الفيديو حيكون هنا قريباً 🎬",
@@ -151,6 +155,10 @@ const I18N = {
     "contact.lead": "Send me your idea and let's talk details and pricing.",
     "contact.whatsapp": "Message me on WhatsApp",
     "contact.copy": "Copy number", "contact.copied": "Copied ✓",
+    "wa.title": "TikTok doesn't allow opening WhatsApp", "wa.copy": "Copy WhatsApp number",
+    "wa.step1": "Copy the number, open WhatsApp and send me a message",
+    "wa.step2": "Or tap ⋯ at the top, choose “Open in browser”, then tap the WhatsApp button",
+    "wa.close": "Close",
     "contact.inapp": "If WhatsApp didn't open: tap ⋯ at the top and choose “Open in browser”, or copy the number.",
     "footer.made": "Made with passion ✦ Every shot tells a story",
     "modal.soon": "Video coming soon 🎬",
@@ -374,13 +382,18 @@ function openVideo(src, vertical) {
   else if (v.type === "vimeo") html = `<iframe src="https://player.vimeo.com/video/${v.id}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
   else if (v.type === "tiktok") html = `<iframe src="https://www.tiktok.com/embed/v2/${v.id}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
   else if (v.type === "instagram") html = `<iframe src="https://www.instagram.com/reel/${v.id}/embed" allowfullscreen scrolling="no"></iframe>`;
-  else html = `<video src="${v.src}" controls autoplay playsinline></video>`;
+  else html = `<video src="${v.src}" dir="ltr" controls autoplay playsinline></video>`;
   $("#modalFrame").innerHTML = html;
   // الفيديوهات الطولية (ريلز/تيك توك) تتعرض بالطول
   const vid = $("#modalFrame video");
   const setVertical = on => $("#modal").classList.toggle("is-vertical", on);
   setVertical(!!(vertical || (v && v.vertical)));
-  if (vid) vid.addEventListener("loadedmetadata", () => setVertical(vid.videoHeight > vid.videoWidth));
+  if (vid) {
+    vid.addEventListener("loadedmetadata", () => setVertical(vid.videoHeight > vid.videoWidth));
+    vid.addEventListener("webkitbeginfullscreen", ltrForFullscreen);
+    vid.addEventListener("webkitendfullscreen", restoreDir);
+    if (isIOS && !canHover) ltrForFullscreen();   // آيفون: التيك توك يفتحه شاشة كاملة فوراً
+  }
   $("#modal").classList.add("is-open");
   $("#modal").setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
@@ -388,7 +401,23 @@ function openVideo(src, vertical) {
   $(".modal__close").focus();
 }
 
+/* مشغّل الشاشة الكاملة في آيفون (داخل تيك توك) يقلب الفيديو زي المراية لما الصفحة عربية (RTL).
+   وقت الشاشة الكاملة نخلّوا الصفحة LTR، ونرجعوها لما يتسكّر الفيديو */
+let savedDir = null;
+function ltrForFullscreen() {
+  if (savedDir === null) savedDir = document.documentElement.dir;
+  document.documentElement.dir = "ltr";
+}
+function restoreDir() {
+  if (savedDir !== null) { document.documentElement.dir = savedDir; savedDir = null; }
+}
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => {
+  const fs = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fs && fs.closest && fs.closest("#modalFrame")) ltrForFullscreen(); else if (!fs) restoreDir();
+}));
+
 function closeVideo() {
+  restoreDir();
   if (!$("#modal").classList.contains("is-open")) return;
   $("#modal").classList.remove("is-open");
   $("#modal").setAttribute("aria-hidden", "true");
@@ -450,12 +479,24 @@ const WA_PHONE = "218916818292";
 const waWeb = `https://wa.me/${WA_PHONE}`;
 const isAndroid = /Android/i.test(navigator.userAgent);
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const isTikTok = /musical_ly|trill_|TikTok|Bytedance/i.test(navigator.userAgent);
 const waBtn = $("#whatsappBtn");
+function openWaSheet() {
+  $("#waSheet").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("#waSheetCopy").focus();
+}
+function closeWaSheet() {
+  $("#waSheet").hidden = true;
+  if (!$("#modal").classList.contains("is-open")) document.body.style.overflow = "";
+}
+document.querySelectorAll("[data-sheet-close]").forEach(el => el.addEventListener("click", closeWaSheet));
 if (!canHover) waBtn.removeAttribute("target");   // في الموبايل نفس الصفحة، مش نافذة جديدة
 if (inAppBrowser) $("#inAppHint").hidden = false;
 waBtn.addEventListener("click", e => {
   if (canHover) return;                             // الكمبيوتر: الرابط العادي يكفي
   e.preventDefault();
+  if (isTikTok) return openWaSheet();               // تيك توك يمنع واتساب نهائياً: نعرضوا الرقم للنسخ
   const app = isAndroid
     ? `intent://send/?phone=${WA_PHONE}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(waWeb)};end`
     : `whatsapp://send?phone=${WA_PHONE}`;
@@ -466,22 +507,26 @@ waBtn.addEventListener("click", e => {
   location.href = app;
   setTimeout(() => {                                // ما انفتحش التطبيق؟ نجربوا رابط الويب
     if (!left && document.visibilityState === "visible") {
-      location.href = waWeb;
+      if (inAppBrowser) openWaSheet();              // متصفح تطبيق منع الفتح
+      else location.href = waWeb;
       $("#inAppHint").hidden = false;
     }
   }, isIOS ? 1500 : 1200);
 });
-$("#copyPhone").addEventListener("click", async () => {
-  const b = $("#copyPhone"), num = "+" + WA_PHONE;
+async function copyPhone(b) {
+  const num = "+" + WA_PHONE;
   try { await navigator.clipboard.writeText(num); }
   catch (err) {                                     // متصفحات قديمة/داخلية بدون clipboard API
     const ta = document.createElement("textarea"); ta.value = num; ta.setAttribute("readonly", "");
     ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
     try { document.execCommand("copy"); } catch (e2) {} ta.remove();
   }
+  const label = b.textContent;
   b.textContent = t("contact.copied");
-  setTimeout(() => { b.textContent = t("contact.copy"); }, 1800);
-});
+  setTimeout(() => { b.textContent = label; }, 1800);
+}
+$("#copyPhone").addEventListener("click", e => copyPhone(e.currentTarget));
+$("#waSheetCopy").addEventListener("click", e => copyPhone(e.currentTarget));
 
 /* --- الأحداث --- */
 $("#langToggle").addEventListener("click", () => {
@@ -518,7 +563,7 @@ function handleHash() {
 window.addEventListener("hashchange", handleHash);
 
 document.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", closeVideo));
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeVideo(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeVideo(); closeWaSheet(); } });
 
 const menuBtn = $("#menuToggle"), nav = $("#nav");
 menuBtn.addEventListener("click", () => {
