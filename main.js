@@ -19,13 +19,14 @@ const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach
 
 /* ---------- الواجهة ---------- */
 const intro=$('#intro'),loop=$('#loop');let live=false,run=0;
+const tvs=on=>{const o=$('#tvs');if(!on)return o&&o.remove();if(o)return;const i=new Image,P=$('#poster'),put=()=>{i.src='a/tvs_p.webp';i.onload=()=>i.classList.add('on')};i.id='tvs';i.alt='';P.after(i);P.complete&&P.naturalWidth?put():P.addEventListener('load',put,{once:true})};
 /* الصورة الثابتة تحت الفيديو ديما بالجودة الكاملة. لو النت بطيء تطلع هي، والفيديو يدخل فوقها أول ما يجهز */
 function hero(){const me=++run,sx=phone?'_p':'',P=$('#poster');let begun=false;loop.classList.remove('on');intro.style.visibility='';[intro,loop].forEach(v=>{v.pause();v.removeAttribute('src');v.load()});P.removeAttribute('src');live=!still&&!inApp;
- /* متصفحات تيك توك وإنستا تفتح أي فيديو في شاشة كاملة، ففي التليفون نعطوهم صورة متحركة بدل الفيديو */
- if(!live){P.src=!still&&phone?'a/loop_p.webp':`a/room${sx}.jpg`;return}
+ /* متصفحات تيك توك وإنستا تفتح أي فيديو في شاشة كاملة، ففي التليفون الغرفة صورة ثابتة بجودة كاملة، والشاشات بس تتحرك فوقها */
+ if(!live){P.src=`a/room${sx}.jpg`;tvs(!still&&phone);return}tvs(false);
  const go=()=>{if(me!=run||!live)return;loop.play().then(()=>{if(me==run)loop.classList.add('on')}).catch(()=>{})},pic=()=>{if(me!=run||begun)return;begun=true;P.src=`a/room${sx}.jpg`;intro.style.visibility='hidden';go()};
  intro.src=`a/intro${sx}.mp4`;loop.src=`a/loop${sx}.mp4`;intro.onplaying=()=>{if(me==run&&!begun){begun=true;P.src=`a/room${sx}.jpg`}};intro.onended=go;intro.onerror=pic;intro.play().catch(()=>{});setTimeout(pic,2600)}
-[intro,loop].forEach(v=>v.addEventListener('webkitbeginfullscreen',()=>{live=false;try{v.webkitExitFullscreen()}catch(e){}v.pause();v.removeAttribute('src');v.load();$('#poster').src=phone?'a/loop_p.webp':'a/room.jpg'}));
+[intro,loop].forEach(v=>v.addEventListener('webkitbeginfullscreen',()=>{live=false;try{v.webkitExitFullscreen()}catch(e){}v.pause();v.removeAttribute('src');v.load();$('#poster').src=phone?'a/room_p.jpg':'a/room.jpg';tvs(phone)}));
 hero();mqP.addEventListener?mqP.addEventListener('change',flip):mqP.addListener(flip);
 function flip(){phone=mqP.matches;hero();draw();$$('.world').forEach(e=>e.classList.add('in'))}
 let mx=0,my=0,x=0,y=0,tick=0,seen=true;

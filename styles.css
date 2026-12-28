@@ -81,6 +81,7 @@ html{scroll-padding-top:64px}.world h2{line-height:1.38;margin-bottom:12px}.moti
 .pn h3+p{margin-top:12px}.et h2+p{margin-top:20px}.me h2{margin-bottom:22px}
 /* nothing moves while it cannot be seen */
 .nj.ok{animation:none;filter:none}#end:not(.live) .wv{animation-play-state:paused}#game:not(.won) .rays,#game:not(.won) .wn,#game:not(.on) *{animation:none!important}#game:not(.on) .fin{display:none}
+#tvs{position:absolute;left:0;top:0;width:100%;height:73.97%;opacity:0;transition:opacity .5s}#tvs.on{opacity:1}
 @media(max-width:1000px) and (min-width:768px){header nav{display:none}}
 @media(max-width:767px){header{height:60px}#hero{height:calc(100vh - 60px);height:calc(100svh - 60px)}.stage{width:auto;height:max(82vh,137vw);height:max(82svh,137vw);aspect-ratio:794/1088;top:-26px;translate:-50% 0;transform-origin:50% 60%}.nj{height:75.4%;top:24.1%;left:50.4%}.shade{background:linear-gradient(#05090c00 30%,#05090ccc 50%,#05090c 60%)}
 h1{top:auto;bottom:226px;font-size:13.4vw}.sub{left:0;right:0;bottom:184px;text-align:center;font-size:19px}.bt{left:20px;right:20px;bottom:26px;flex-direction:column;gap:10px}
