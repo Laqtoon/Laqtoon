@@ -1,7 +1,7 @@
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
 let lang='ar';try{lang=localStorage.getItem('laqtoon-lang')||'ar'}catch(e){}
 const L=a=>Array.isArray(a)?a[lang=='ar'?0:1]??a[0]:a,tx=k=>T[lang][k];
-const UA=navigator.userAgent,isIOS=/iPhone|iPad|iPod/i.test(UA),isAndroid=/Android/i.test(UA),isTikTok=/musical_ly|trill_|TikTok|Bytedance/i.test(UA),inApp=/musical_ly|trill_|TikTok|Bytedance|Instagram|FBAN|FBAV|FB_IAB|Snapchat/i.test(UA),hover=matchMedia('(hover:hover)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(max-width:767px)').matches;
+const UA=navigator.userAgent,isIOS=/iPhone|iPad|iPod/i.test(UA),isAndroid=/Android/i.test(UA),isTikTok=/musical_ly|trill_|TikTok|Bytedance/i.test(UA),inApp=/musical_ly|trill_|TikTok|Bytedance|Instagram|FBAN|FBAV|FB_IAB|Snapchat/i.test(UA),hover=matchMedia('(hover:hover)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches,mqP=matchMedia('(max-width:767px)');let phone=mqP.matches;
 document.documentElement.classList.add('js');
 const kash=p=>{if(p.length<2)return p[0];const i=p[0].lastIndexOf(' ')+1;return`${p[0].slice(0,i)}<span style="white-space:nowrap">${p[0].slice(i)}<u class="k">ـــــــــ</u>${p[1]}</span>`},open={};
 
@@ -18,19 +18,33 @@ function draw(){const h=document.documentElement;h.lang=lang;h.dir=lang=='ar'?'r
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:phone?.12:.28}):null,watch=()=>$$('.world:not(.in)').forEach(e=>io?io.observe(e):e.classList.add('in'));
 
 /* ---------- الواجهة ---------- */
-const intro=$('#intro'),loop=$('#loop'),sx=phone?'_p':'';let live=!still&&!inApp;
-function poster(anim){const p=$('#poster');p.src=anim?'a/loop_p.webp':`a/room${sx}.jpg`;p.style.zIndex=1;$('#nj').style.zIndex=2}
-/* متصفحات تيك توك وإنستا تفتح أي فيديو في شاشة كاملة، ففي التليفون نعطوهم صورة متحركة بدل الفيديو */
-if(!live)poster(!still&&phone);else{const pf=()=>{if(!loop.currentTime&&!intro.currentTime){live=false;poster(phone)}};intro.src=`a/intro${sx}.mp4`;loop.src=`a/loop${sx}.mp4`;const go=()=>loop.play().then(()=>loop.classList.add('on')).catch(()=>{});intro.onended=go;intro.onerror=pf;loop.onerror=pf;intro.play().catch(go);setTimeout(pf,3200);[intro,loop].forEach(v=>v.addEventListener('webkitbeginfullscreen',()=>{live=false;try{v.webkitExitFullscreen()}catch(e){}v.pause();v.removeAttribute('src');v.load();poster(phone)}))}
-let mx=0,my=0,x=0,y=0;addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5}},{passive:true});
-const cam=$('#cam'),nj=$('#nj'),txt=$('#tx'),bk=$('#black');(function f(){const dx=mx-x,dy=my-y;if(Math.abs(dx)+Math.abs(dy)<.002){x=mx;y=my}else{x+=dx*.06;y+=dy*.06}const p=Math.min(1,scrollY/innerHeight);if(!still&&p<1){const e=p*p*(3-2*p);cam.style.transform=`translate3d(${-x*16}px,${-y*9+p*innerHeight*.18}px,0) scale(${1.02+e*.34})`;nj.style.transform=`translate3d(${-x*26}px,${-y*8}px,0) scale(${1+e*.16})`;txt.style.transform=`translate3d(0,${-p*70}px,0)`;txt.style.opacity=1-p*1.7;bk.style.opacity=Math.max(0,p*1.35-.35)}
- if(live){const v=loop.classList.contains('on')?loop:intro,off=p>.96||document.hidden||$('#md').classList.contains('on');if(off&&!v.paused)v.pause();else if(!off&&v.paused&&!v.ended)v.play().catch(()=>{})}requestAnimationFrame(f)})();
+const intro=$('#intro'),loop=$('#loop');let live=false,run=0;
+/* الصورة الثابتة تحت الفيديو ديما بالجودة الكاملة. لو النت بطيء تطلع هي، والفيديو يدخل فوقها أول ما يجهز */
+function hero(){const me=++run,sx=phone?'_p':'',P=$('#poster');let begun=false;loop.classList.remove('on');intro.style.visibility='';[intro,loop].forEach(v=>{v.pause();v.removeAttribute('src');v.load()});P.removeAttribute('src');live=!still&&!inApp;
+ /* متصفحات تيك توك وإنستا تفتح أي فيديو في شاشة كاملة، ففي التليفون نعطوهم صورة متحركة بدل الفيديو */
+ if(!live){P.src=!still&&phone?'a/loop_p.webp':`a/room${sx}.jpg`;return}
+ const go=()=>{if(me!=run||!live)return;loop.play().then(()=>{if(me==run)loop.classList.add('on')}).catch(()=>{})},pic=()=>{if(me!=run||begun)return;begun=true;P.src=`a/room${sx}.jpg`;intro.style.visibility='hidden';go()};
+ intro.src=`a/intro${sx}.mp4`;loop.src=`a/loop${sx}.mp4`;intro.onplaying=()=>{if(me==run&&!begun){begun=true;P.src=`a/room${sx}.jpg`}};intro.onended=go;intro.onerror=pic;intro.play().catch(()=>{});setTimeout(pic,2600)}
+[intro,loop].forEach(v=>v.addEventListener('webkitbeginfullscreen',()=>{live=false;try{v.webkitExitFullscreen()}catch(e){}v.pause();v.removeAttribute('src');v.load();$('#poster').src=phone?'a/loop_p.webp':'a/room.jpg'}));
+hero();mqP.addEventListener?mqP.addEventListener('change',flip):mqP.addListener(flip);
+function flip(){phone=mqP.matches;hero();draw();$$('.world').forEach(e=>e.classList.add('in'))}
+let mx=0,my=0,x=0,y=0,tick=0,seen=true;
+const cam=$('#cam'),nj=$('#nj'),txt=$('#tx'),bk=$('#black');
+/* فريم واحد لما تتحرك الصفحة ولا الماوس بس. واقف = ما فيش أي حساب */
+function frame(){tick=0;const dx=mx-x,dy=my-y,rest=Math.abs(dx)+Math.abs(dy)<.002;if(rest){x=mx;y=my}else{x+=dx*.09;y+=dy*.09}const p=Math.min(1,scrollY/innerHeight);if(still||p>=1)return;const e=p*p*(3-2*p);cam.style.transform=`translate3d(${(-x*16).toFixed(2)}px,${(-y*9+p*innerHeight*.18).toFixed(2)}px,0) scale(${(1.02+e*.34).toFixed(4)})`;nj.style.transform=`translate3d(${(-x*26).toFixed(2)}px,${(-y*8).toFixed(2)}px,0) scale(${(1+e*.16).toFixed(4)})`;txt.style.transform=`translate3d(0,${(-p*70).toFixed(1)}px,0)`;txt.style.opacity=Math.max(0,1-p*1.7).toFixed(3);bk.style.opacity=Math.max(0,p*1.35-.35).toFixed(3);if(!rest)ask()}
+const ask=()=>{if(!tick)tick=requestAnimationFrame(frame)};
+if(hover)addEventListener('pointermove',e=>{if(e.pointerType=='mouse'&&seen){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;ask()}},{passive:true});
+addEventListener('scroll',()=>{if(seen)ask()},{passive:true});addEventListener('resize',ask);ask();
+/* الفيديو يوقف لما ما يبانش */
+function vids(){if(!live)return;const v=loop.classList.contains('on')?loop:intro,off=!seen||document.hidden||$('#md').classList.contains('on')||$('#game').classList.contains('on');if(off){if(!v.paused)v.pause()}else if(v.paused&&!v.ended&&v.readyState>2)v.play().catch(()=>{})}
+document.addEventListener('visibilitychange',vids);if(io)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;vids();if(seen)ask()}).observe($('#hero'));if(io)new IntersectionObserver(e=>$('#end').classList.toggle('live',e[e.length-1].isIntersecting)).observe($('#end'));else $('#end').classList.add('live');if(window.MutationObserver){const w=new MutationObserver(vids);w.observe($('#md'),{attributes:true,attributeFilter:['class']});w.observe($('#game'),{attributes:true,attributeFilter:['class']})}
+nj.addEventListener('animationend',()=>nj.classList.add('ok'),{once:true});
 
 /* ---------- المشروع ---------- */
 /* مشغل الشاشة الكاملة في آيفون داخل تيك توك يقلب الفيديو لما الصفحة RTL: وقتها نخلو الصفحة LTR */
 let dir0=null,last=null;const ltr=()=>{if(dir0===null)dir0=document.documentElement.dir;document.documentElement.dir='ltr'},undir=()=>{if(dir0!==null){document.documentElement.dir=dir0;dir0=null}};
 ['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{const f=document.fullscreenElement||document.webkitFullscreenElement;if(f&&f.closest&&f.closest('#md'))ltr();else if(!f)undir()}));
-function show(w){const m=$('#md'),wide=w.r>1,row=(k,v)=>v?`<div><dt>${tx(k)}</dt><dd>${v}</dd></div>`:'';last=document.activeElement;m.innerHTML=`<div class="vf${wide?' w':''}" style="--r:${w.r}" dir="ltr">${w.soon?`<img src="${cover(w)}" alt="">`:`<video src="media/${w.f}.mp4" poster="${cover(w)}" dir="ltr" controls autoplay playsinline></video>`}<button class="x" aria-label="${tx('close')}">×</button></div>${w.t?`<div class="pn" dir="${lang=='ar'?'rtl':'ltr'}"><h3>${L(w.t)}</h3><p>${L(w.d)}</p><dl>${row('type',L(K[w.k]))}${row('client',L(w.c))}${row('did',L(w.w))}</dl><button class="go" data-order="${w.f}">${tx('like')}</button>${w.link?`<a class="fl" href="${w.link}" target="_blank" rel="noopener">${tx('full')}</a>`:''}</div>`:''}`;
+function show(w){const m=$('#md'),wide=w.r>1,row=(k,v)=>v?`<div><dt>${tx(k)}</dt><dd>${v}</dd></div>`:'';last=document.activeElement;m.innerHTML=`<div class="vf${wide?' w':''}" style="--r:${w.r}" dir="ltr">${w.soon?`<img src="${cover(w)}" alt="">`:`<video src="${film(w.f)}" poster="${cover(w)}" dir="ltr" controls autoplay playsinline></video>`}<button class="x" aria-label="${tx('close')}">×</button></div>${w.t?`<div class="pn" dir="${lang=='ar'?'rtl':'ltr'}"><h3>${L(w.t)}</h3><p>${L(w.d)}</p><dl>${row('type',L(K[w.k]))}${row('client',L(w.c))}${row('did',L(w.w))}</dl><button class="go" data-order="${w.f}">${tx('like')}</button>${w.link?`<a class="fl" href="${w.link}" target="_blank" rel="noopener">${tx('full')}</a>`:''}</div>`:''}`;
  const v=$('video',m);if(v){v.addEventListener('webkitbeginfullscreen',ltr);v.addEventListener('webkitendfullscreen',undir);if(isIOS&&isTikTok)ltr()}m.classList.add('on');m.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('.x',m).focus({preventScroll:true})}
 function hide(){const m=$('#md');if(!m.classList.contains('on'))return;undir();m.classList.remove('on');m.setAttribute('aria-hidden','true');const v=$('video',m);v&&v.pause();document.body.style.overflow='';setTimeout(()=>{if(!m.classList.contains('on'))m.innerHTML=''},300);last&&last.focus({preventScroll:true})}
 
