@@ -78,5 +78,5 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 return{load,play,stop,log,on:k=>!!src[k]}})();
 window.laqgame=Laqgame.mount();
 /* سر: ثلاث لمسات على الشخصية اللي في النهاية تفتح لعبة الشوركين */
-{const s=$('#sec');let n=0,t;const near=()=>{document.body.dataset.end=1;laqsnd.load();$('#game').pics()};if(io)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){near();o.disconnect()}},{rootMargin:'2500px 0px'}).observe(s);else near();
+{const s=$('#sec');let n=0,t;const near=()=>{document.body.dataset.end=1;laqsnd.load();$('#game').pics()};if(io)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){near();o.disconnect()}},{rootMargin:'500px 0px'}).observe(s);else near();
 s.onclick=()=>{laqsnd.play('tap',.9);clearTimeout(t);t=setTimeout(()=>n=0,1600);n++;s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit');const st=document.createElement('img');st.src='a/star.webp';st.alt='';st.className='sk';st.style.setProperty('--x',[-120,130,0][n-1]+'px');st.style.setProperty('--z',.6+n*.25);s.append(st);setTimeout(()=>st.remove(),900);if(n==3){n=0;setTimeout(()=>{laqsnd.play('enter',.9);$('#game').go()},260)}}}
