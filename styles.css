@@ -10,7 +10,7 @@ header{position:relative;z-index:5;height:64px;padding:0 max(16px,3.4vw);backgro
 /* first screen */
 #hero{position:relative;height:calc(100vh - 64px);height:calc(100svh - 64px);min-height:560px;overflow:hidden}
 .cam{position:absolute;inset:0;will-change:transform}.stage{position:absolute;top:50%;left:50%;width:max(100vw,calc((100vh - 64px)*1.94));width:max(100vw,calc((100svh - 64px)*1.94));aspect-ratio:1920/1088;translate:-50% -46%}
-.stage video,.stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.poster:not([src]){display:none}#loop{opacity:0;transition:opacity .25s}#loop.on{opacity:1}
+.stage video,.stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.poster{opacity:0}.poster.on{opacity:1}#loop{opacity:0;transition:opacity .25s}#loop.on{opacity:1}
 .nj{position:absolute;height:71.8%;top:26.2%;left:50.8%;translate:-50% 0;will-change:transform;transform-origin:50% 92%;filter:brightness(.05);animation:lit 2.3s .15s steps(1) forwards}
 @keyframes lit{0%{filter:brightness(.05)}18%{filter:brightness(.22)}24%{filter:brightness(.12)}38%{filter:brightness(.42)}46%{filter:brightness(.34)}60%{filter:brightness(.66)}78%{filter:brightness(.85)}100%{filter:brightness(1)}}
 .shade{position:absolute;inset:0;background:linear-gradient(#05090c00 70%,#05090cc8);pointer-events:none}.black{position:absolute;inset:0;background:#05090c;opacity:0;pointer-events:none}
